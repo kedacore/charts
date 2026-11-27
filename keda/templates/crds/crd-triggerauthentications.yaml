@@ -154,6 +154,8 @@ spec:
                           must also be set
                         type: string
                       identityId:
+                        description: For gcp-workload-service-account, identityId
+                          is the optional IAM service account email to impersonate.
                         type: string
                       identityOwner:
                         description: IdentityOwner configures which identity has to
@@ -173,6 +175,7 @@ spec:
                         enum:
                         - azure-workload
                         - gcp
+                        - gcp-workload-service-account
                         - aws
                         - aws-eks
                         - none
@@ -180,6 +183,12 @@ spec:
                       roleArn:
                         description: RoleArn sets the AWS RoleArn to be used. Mutually
                           exclusive with IdentityOwner
+                        type: string
+                      serviceAccountName:
+                        description: |-
+                          ServiceAccountName selects a Kubernetes service account in the ScaledObject or ScaledJob namespace.
+                          Required for provider gcp-workload-service-account in the top-level podIdentity. The operator must
+                          be configured with an approved audience and token-creation RBAC for this service account.
                         type: string
                     required:
                     - provider
@@ -270,6 +279,8 @@ spec:
                           must also be set
                         type: string
                       identityId:
+                        description: For gcp-workload-service-account, identityId
+                          is the optional IAM service account email to impersonate.
                         type: string
                       identityOwner:
                         description: IdentityOwner configures which identity has to
@@ -289,6 +300,7 @@ spec:
                         enum:
                         - azure-workload
                         - gcp
+                        - gcp-workload-service-account
                         - aws
                         - aws-eks
                         - none
@@ -296,6 +308,12 @@ spec:
                       roleArn:
                         description: RoleArn sets the AWS RoleArn to be used. Mutually
                           exclusive with IdentityOwner
+                        type: string
+                      serviceAccountName:
+                        description: |-
+                          ServiceAccountName selects a Kubernetes service account in the ScaledObject or ScaledJob namespace.
+                          Required for provider gcp-workload-service-account in the top-level podIdentity. The operator must
+                          be configured with an approved audience and token-creation RBAC for this service account.
                         type: string
                     required:
                     - provider
@@ -505,6 +523,8 @@ spec:
                           must also be set
                         type: string
                       identityId:
+                        description: For gcp-workload-service-account, identityId
+                          is the optional IAM service account email to impersonate.
                         type: string
                       identityOwner:
                         description: IdentityOwner configures which identity has to
@@ -524,6 +544,7 @@ spec:
                         enum:
                         - azure-workload
                         - gcp
+                        - gcp-workload-service-account
                         - aws
                         - aws-eks
                         - none
@@ -531,6 +552,12 @@ spec:
                       roleArn:
                         description: RoleArn sets the AWS RoleArn to be used. Mutually
                           exclusive with IdentityOwner
+                        type: string
+                      serviceAccountName:
+                        description: |-
+                          ServiceAccountName selects a Kubernetes service account in the ScaledObject or ScaledJob namespace.
+                          Required for provider gcp-workload-service-account in the top-level podIdentity. The operator must
+                          be configured with an approved audience and token-creation RBAC for this service account.
                         type: string
                     required:
                     - provider
@@ -691,6 +718,8 @@ spec:
                       must also be set
                     type: string
                   identityId:
+                    description: For gcp-workload-service-account, identityId is the
+                      optional IAM service account email to impersonate.
                     type: string
                   identityOwner:
                     description: IdentityOwner configures which identity has to be
@@ -710,6 +739,7 @@ spec:
                     enum:
                     - azure-workload
                     - gcp
+                    - gcp-workload-service-account
                     - aws
                     - aws-eks
                     - none
@@ -717,6 +747,12 @@ spec:
                   roleArn:
                     description: RoleArn sets the AWS RoleArn to be used. Mutually
                       exclusive with IdentityOwner
+                    type: string
+                  serviceAccountName:
+                    description: |-
+                      ServiceAccountName selects a Kubernetes service account in the ScaledObject or ScaledJob namespace.
+                      Required for provider gcp-workload-service-account in the top-level podIdentity. The operator must
+                      be configured with an approved audience and token-creation RBAC for this service account.
                     type: string
                 required:
                 - provider
