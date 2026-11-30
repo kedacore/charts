@@ -147,7 +147,7 @@ scaler:
 interceptor:
   # -- Extra environment variables to set (key-value map with "ENV name":"value")
   extraEnvs: {}
-  # -- The namespace to watch for `HTTPScaledObject`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces.
+  # -- The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces.
   watchNamespace: ""
   # -- Priority class name for the interceptor pods
   priorityClassName: ""
