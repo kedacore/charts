@@ -378,6 +378,12 @@ for receiver configuration and upgrade steps.
 | `webhooks.replicaCount` | int | `1` | Capability to configure the number of replicas for KEDA admission webhooks |
 | `webhooks.revisionHistoryLimit` | int | `10` | ReplicaSets for this Deployment you want to retain (Default: 10) |
 | `webhooks.timeoutSeconds` | int | `10` | Timeout in seconds for KEDA admission webhooks |
+| `webhooks.timeoutSecondsOverrides.cloudEventSource` | int | `nil` | Timeout in seconds for the CloudEventSource webhook (`vcloudeventsource.kb.io`) |
+| `webhooks.timeoutSecondsOverrides.clusterCloudEventSource` | int | `nil` | Timeout in seconds for the ClusterCloudEventSource webhook (`vclustercloudeventsource.kb.io`) |
+| `webhooks.timeoutSecondsOverrides.clusterTriggerAuthentication` | int | `nil` | Timeout in seconds for the ClusterTriggerAuthentication webhook (`vsclustertriggerauthentication.kb.io`) |
+| `webhooks.timeoutSecondsOverrides.scaledJob` | int | `nil` | Timeout in seconds for the ScaledJob webhook (`vscaledjob.kb.io`) |
+| `webhooks.timeoutSecondsOverrides.scaledObject` | int | `nil` | Timeout in seconds for the ScaledObject webhook (`vscaledobject.kb.io`) |
+| `webhooks.timeoutSecondsOverrides.triggerAuthentication` | int | `nil` | Timeout in seconds for the TriggerAuthentication webhook (`vstriggerauthentication.kb.io`) |
 | `webhooks.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `webhooks.useHostNetwork` | bool | `false` | Enable webhook to use host network, this is required on EKS with custom CNI |
 

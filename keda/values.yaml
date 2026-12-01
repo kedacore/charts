@@ -274,6 +274,20 @@ webhooks:
     successThreshold: 1
   # -- Timeout in seconds for KEDA admission webhooks
   timeoutSeconds: 10
+  # Per-webhook timeouts in seconds. Empty falls back to `webhooks.timeoutSeconds`.
+  timeoutSecondsOverrides:
+    # -- (int) Timeout in seconds for the ScaledObject webhook (`vscaledobject.kb.io`)
+    scaledObject:
+    # -- (int) Timeout in seconds for the ScaledJob webhook (`vscaledjob.kb.io`)
+    scaledJob:
+    # -- (int) Timeout in seconds for the TriggerAuthentication webhook (`vstriggerauthentication.kb.io`)
+    triggerAuthentication:
+    # -- (int) Timeout in seconds for the ClusterTriggerAuthentication webhook (`vsclustertriggerauthentication.kb.io`)
+    clusterTriggerAuthentication:
+    # -- (int) Timeout in seconds for the CloudEventSource webhook (`vcloudeventsource.kb.io`)
+    cloudEventSource:
+    # -- (int) Timeout in seconds for the ClusterCloudEventSource webhook (`vclustercloudeventsource.kb.io`)
+    clusterCloudEventSource:
   # -- Enable webhook to use host network, this is required on EKS with custom CNI
   useHostNetwork: false
   # -- (bool) Sets `hostUsers` on the KEDA admission webhooks pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace.
