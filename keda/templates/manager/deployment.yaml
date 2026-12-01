@@ -9,7 +9,7 @@ kind: Deployment
 metadata:
   name: {{ .Values.operator.name }}
   namespace: {{ .Release.Namespace }}
-  {{- with .Values.additionalAnnotations }}
+  {{- with merge (dict) .Values.deploymentAnnotations.keda .Values.additionalAnnotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}

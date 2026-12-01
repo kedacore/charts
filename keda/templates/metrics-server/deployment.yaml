@@ -4,7 +4,7 @@ kind: Deployment
 metadata:
   name: {{ .Values.operator.name }}-metrics-apiserver
   namespace: {{ .Release.Namespace }}
-  {{- with .Values.additionalAnnotations }}
+  {{- with merge (dict) .Values.deploymentAnnotations.metricsAdapter .Values.additionalAnnotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}

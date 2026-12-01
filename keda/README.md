@@ -72,6 +72,8 @@ their default values.
 | `certificates.certManager.issuer.group` | string | `"cert-manager.io"` | Custom Issuer group. Required when generate: false |
 | `certificates.certManager.issuer.kind` | string | `"ClusterIssuer"` | Custom Issuer kind. Required when generate: false |
 | `certificates.certManager.issuer.name` | string | `"foo-org-ca"` | Custom Issuer name. Required when generate: false |
+| `certificates.certManager.privateKey.algorithm` | string | `"RSA"` | Private key algorithm: `RSA`, `ECDSA` or `Ed25519` |
+| `certificates.certManager.privateKey.size` | int | `2048` | Private key size in bits: 2048, 4096 or 8192 for `RSA`, 256, 384 or 521 for `ECDSA`, ignored for `Ed25519` |
 | `certificates.certManager.renewBefore` | string | `"5840h0m0s"` | Certificate renewal time before expiration |
 | `certificates.certManager.secretTemplate` | object | `{}` | Add labels/annotations to secrets created by Certificate resources [docs](https://cert-manager.io/docs/usage/certificate/#creating-certificate-resources) |
 | `certificates.mountPath` | string | `"/certs"` | Path where KEDA TLS certificates are mounted |
@@ -140,6 +142,7 @@ for receiver configuration and upgrade steps.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `certificates.operator` | string | `nil` |  |
+| `deploymentAnnotations.keda` | object | `{}` | Deployment annotations for KEDA operator. Merged with `additionalAnnotations`, these win on conflicts. |
 | `extraArgs.keda` | object | `{}` | Additional KEDA Operator container arguments |
 | `hashiCorpVault.kubernetesAuth.audience` | string | `"vault"` | Projected operator-token audience, also globally approved. Empty disables projection; does not configure named-SA minting. Use an audience not accepted by kube-apiserver. |
 | `hashiCorpVault.kubernetesAuth.projectedTokenMountPath` | string | `"/var/run/secrets/keda-vault"` | Mount directory for the Vault token (<path>/token). Empty/null disables projection and implicit file selection; explicit TA token paths remain usable. |
@@ -195,6 +198,7 @@ for receiver configuration and upgrade steps.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
+| `deploymentAnnotations.metricsAdapter` | object | `{}` | Deployment annotations for KEDA Metrics Adapter. Merged with `additionalAnnotations`, these win on conflicts. |
 | `extraArgs.metricsAdapter` | object | `{}` | Additional Metrics Adapter container arguments |
 | `image.metricsApiServer.registry` | string | `"ghcr.io"` | Image registry of KEDA Metrics API Server |
 | `image.metricsApiServer.repository` | string | `"kedacore/keda-metrics-apiserver"` | Image name of KEDA Metrics API Server |
@@ -337,6 +341,7 @@ for receiver configuration and upgrade steps.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
+| `deploymentAnnotations.webhooks` | object | `{}` | Deployment annotations for KEDA Admission webhooks. Merged with `additionalAnnotations`, these win on conflicts. |
 | `extraArgs.webhooks` | object | `{}` | Additional KEDA admission webhooks container arguments |
 | `image.webhooks.registry` | string | `"ghcr.io"` | Image registry of KEDA admission-webhooks |
 | `image.webhooks.repository` | string | `"kedacore/keda-admission-webhooks"` | Image name of KEDA admission-webhooks |

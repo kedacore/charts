@@ -352,6 +352,13 @@ additionalAnnotations:
   {}
   # foo: bar
 
+deploymentAnnotations:
+  # -- Deployment annotations for KEDA operator. Merged with `additionalAnnotations`, these win on conflicts.
+  keda: {}
+  # -- Deployment annotations for KEDA Metrics Adapter. Merged with `additionalAnnotations`, these win on conflicts.
+  metricsAdapter: {}
+  # -- Deployment annotations for KEDA Admission webhooks. Merged with `additionalAnnotations`, these win on conflicts.
+  webhooks: {}
 podAnnotations:
   # -- Pod annotations for KEDA operator
   keda: {}
@@ -950,6 +957,13 @@ certificates:
       #   my-secret-annotation-2: "bar"
       # labels:
       #   my-secret-label: foo
+    # Private key of the generated CA and serving certificates
+    # [docs](https://cert-manager.io/docs/reference/api-docs/#cert-manager.io/v1.CertificatePrivateKey)
+    privateKey:
+      # -- Private key algorithm: `RSA`, `ECDSA` or `Ed25519`
+      algorithm: RSA
+      # -- Private key size in bits: 2048, 4096 or 8192 for `RSA`, 256, 384 or 521 for `ECDSA`, ignored for `Ed25519`
+      size: 2048
     # -- Reference to custom Issuer. If issuer.generate is false, then issuer.group, issuer.kind and issuer.name are required
     issuer:
       # -- Generates an Issuer resource with Cert-manager
