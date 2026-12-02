@@ -43,7 +43,7 @@ webhooks:
     resources:
     - scaledobjects
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.scaledObject | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).scaledObject | default .Values.webhooks.timeoutSeconds | default 10 }}
 - admissionReviewVersions:
   - v1
   clientConfig:
@@ -67,7 +67,7 @@ webhooks:
     resources:
     - scaledjobs
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.scaledJob | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).scaledJob | default .Values.webhooks.timeoutSeconds | default 10 }}
 - admissionReviewVersions:
   - v1
   clientConfig:
@@ -91,7 +91,7 @@ webhooks:
     resources:
     - triggerauthentications
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.triggerAuthentication | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).triggerAuthentication | default .Values.webhooks.timeoutSeconds | default 10 }}
 - admissionReviewVersions:
   - v1
   clientConfig:
@@ -115,7 +115,7 @@ webhooks:
     resources:
     - clustertriggerauthentications
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.clusterTriggerAuthentication | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).clusterTriggerAuthentication | default .Values.webhooks.timeoutSeconds | default 10 }}
 - admissionReviewVersions:
   - v1
   clientConfig:
@@ -139,7 +139,7 @@ webhooks:
     resources:
     - cloudeventsources
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.cloudEventSource | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).cloudEventSource | default .Values.webhooks.timeoutSeconds | default 10 }}
 - admissionReviewVersions:
   - v1
   clientConfig:
@@ -163,5 +163,5 @@ webhooks:
     resources:
     - clustercloudeventsources
   sideEffects: None
-  timeoutSeconds: {{ .Values.webhooks.timeoutSecondsOverrides.clusterCloudEventSource | default .Values.webhooks.timeoutSeconds | default 10 }}
+  timeoutSeconds: {{ (.Values.webhooks.timeoutSecondsOverrides).clusterCloudEventSource | default .Values.webhooks.timeoutSeconds | default 10 }}
 {{- end }}

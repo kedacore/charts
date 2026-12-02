@@ -4,9 +4,9 @@ kind: Deployment
 metadata:
   name: {{ .Values.webhooks.name }}
   namespace: {{ .Release.Namespace }}
-  {{- with merge (dict) .Values.deploymentAnnotations.webhooks .Values.additionalAnnotations }}
+  {{- with include "keda.deploymentAnnotations" (list . "webhooks") }}
   annotations:
-    {{- toYaml . | nindent 4 }}
+    {{- . | nindent 4 }}
   {{- end }}
   labels:
     app: {{ .Values.webhooks.name }}

@@ -4,9 +4,9 @@ kind: Deployment
 metadata:
   name: {{ .Values.operator.name }}-metrics-apiserver
   namespace: {{ .Release.Namespace }}
-  {{- with merge (dict) .Values.deploymentAnnotations.metricsAdapter .Values.additionalAnnotations }}
+  {{- with include "keda.deploymentAnnotations" (list . "metricsAdapter") }}
   annotations:
-    {{- toYaml . | nindent 4 }}
+    {{- . | nindent 4 }}
   {{- end }}
   labels:
     app: {{ .Values.operator.name }}-metrics-apiserver
