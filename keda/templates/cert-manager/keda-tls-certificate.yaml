@@ -25,8 +25,11 @@ spec:
     - server auth
     - client auth
   privateKey:
-    algorithm: RSA
-    size: 2048
+    {{- $privateKey := .Values.certificates.certManager.privateKey | default (dict "algorithm" "RSA" "size" 2048) }}
+    algorithm: {{ $privateKey.algorithm }}
+    {{- with $privateKey.size }}
+    size: {{ . }}
+    {{- end }}
   duration: {{ .Values.certificates.certManager.duration }}
   renewBefore: {{ .Values.certificates.certManager.renewBefore }}
   issuerRef:
