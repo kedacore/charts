@@ -111,7 +111,11 @@ spec:
         securityContext:
         {{- toYaml (omit .Values.securityContext "operator" "scaler" "interceptor") | nindent 10 }}
         {{- end }}
-      terminationGracePeriodSeconds: 10
+        {{- with .Values.scaler.lifecycle }}
+        lifecycle:
+        {{- toYaml . | nindent 10 }}
+        {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.scaler.terminationGracePeriodSeconds }}
       nodeSelector:
         kubernetes.io/os: linux
       {{- with .Values.scaler.nodeSelector }}
