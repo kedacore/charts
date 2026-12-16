@@ -381,13 +381,14 @@ rbac:
   controlPlaneServiceAccountsNamespace: kube-system
   # -- List of custom resources that support the `scale` subresource and can be referenced by `scaledobject.spec.scaleTargetRef`.
   # The feature needs to be also enabled by `enabledCustomScaledRefKinds`.
-  # If left empty, RBAC for `apiGroups: *` and `resources: *, */scale` will be created
+  # `kind` is used as the RBAC resource, so it must be the lowercase plural resource name (e.g. `rollouts`), not the Kind (`Rollout`).
+  # The default `*` grants access to every resource in every API group. If left empty, no RBAC for custom resources is created.
   # note: Deployments and StatefulSets are supported out of the box
   scaledRefKinds:
   - apiGroup: "*"
     kind: "*"
   # - apiGroup: argoproj.io
-  #   kind: Rollout
+  #   kind: rollouts
 
 serviceAccount:
   operator:
