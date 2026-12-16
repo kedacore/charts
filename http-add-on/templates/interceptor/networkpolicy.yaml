@@ -1,0 +1,65 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    app.kubernetes.io/component: interceptor
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Chart.Name }}-interceptor
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: interceptor
+      app.kubernetes.io/name: http-add-on
+      {{- include "keda-http-add-on.matchLabels" . | indent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    {{- with .Values.networkPolicy.interceptor.proxyIngressFrom }}
+    # Allow HTTP/HTTPS proxy traffic from configured ingress peers
+    - from:
+        {{- toYaml . | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ $.Values.interceptor.proxy.port }}
+        {{- if $.Values.interceptor.tls.enabled }}
+        - protocol: TCP
+          port: {{ $.Values.interceptor.tls.port }}
+        {{- end }}
+    {{- end }}
+    # Restrict the unauthenticated admin API strictly to the external scaler in the same namespace
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: scaler
+              app.kubernetes.io/name: http-add-on
+              {{- include "keda-http-add-on.matchLabels" . | indent 14 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.interceptor.admin.port }}
+    {{- with .Values.networkPolicy.interceptor.extraIngressRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    {{- with .Values.networkPolicy.interceptor.backendEgressTo }}
+    # Allow proxying traffic to target backend workloads
+    - to:
+        {{- toYaml . | nindent 8 }}
+    {{- end }}
+    # Allow DNS resolution (plain port rule for compatibility with CoreDNS and node-local DNS)
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- with .Values.networkPolicy.kubeApiServerEgress }}
+    # Allow access to the Kubernetes API server
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with .Values.networkPolicy.interceptor.extraEgressRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}

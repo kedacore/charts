@@ -1,4 +1,15 @@
+{{- if .Values.rbac.create }}
 apiVersion: rbac.authorization.k8s.io/v1
+{{- if .Values.interceptor.watchNamespace }}
+kind: Role
+metadata:
+  labels:
+    app.kubernetes.io/component: interceptor
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Release.Name }}-interceptor
+  namespace: {{ .Values.interceptor.watchNamespace }}
+{{- else }}
 kind: ClusterRole
 metadata:
   labels:
@@ -6,6 +17,7 @@ metadata:
     app.kubernetes.io/name: http-add-on
     {{- include "keda-http-add-on.labels" . | indent 4 }}
   name: {{ .Release.Name }}-interceptor
+{{- end }}
 rules:
 - apiGroups:
   - discovery.k8s.io
@@ -34,6 +46,22 @@ rules:
   - watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+{{- if .Values.interceptor.watchNamespace }}
+kind: RoleBinding
+metadata:
+  labels:
+    keda.sh/addon: {{ .Chart.Name }}
+    name: {{ .Release.Name }}-interceptor
+    app.kubernetes.io/component: interceptor
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Release.Name }}-interceptor
+  namespace: {{ .Values.interceptor.watchNamespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ .Release.Name }}-interceptor
+{{- else }}
 kind: ClusterRoleBinding
 metadata:
   labels:
@@ -47,7 +75,9 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: {{ .Release.Name }}-interceptor
+{{- end }}
 subjects:
 - kind: ServiceAccount
   name: {{ .Chart.Name }}-interceptor
   namespace: {{ .Release.Namespace }}
+{{- end }}

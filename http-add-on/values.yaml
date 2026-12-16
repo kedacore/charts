@@ -56,6 +56,8 @@ operator:
   watchNamespace: ""
   # -- Priority class name for the operator pods
   priorityClassName: ""
+  # -- (bool) Sets `hostUsers` on the operator pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace.
+  hostUsers:
   # -- The image pull policy for the operator component
   pullPolicy: Always
   # operator pod resource limits
@@ -96,6 +98,8 @@ scaler:
   extraEnvs: {}
   # -- Priority class name for the scaler pods
   priorityClassName: ""
+  # -- (bool) Sets `hostUsers` on the scaler pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace.
+  hostUsers:
   # -- Number of replicas
   replicas: 3
   # -- The image pull secrets for the scaler component
@@ -151,6 +155,8 @@ interceptor:
   watchNamespace: ""
   # -- Priority class name for the interceptor pods
   priorityClassName: ""
+  # -- (bool) Sets `hostUsers` on the interceptor pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace.
+  hostUsers:
   # -- Extra volume mounts for the interceptor container
   extraVolumeMounts: []
   # -- Extra volumes for the interceptor pod
@@ -293,8 +299,52 @@ images:
   scaler: ghcr.io/kedacore/http-add-on-scaler
 
 rbac:
+  # -- Specifies whether RBAC resources should be created
+  create: true
   # -- Install aggregate roles for edit and view
   aggregateToDefaultRoles: false
+
+# Kubernetes NetworkPolicy configuration for all HTTP add-on components
+networkPolicy:
+  # -- Enable Kubernetes NetworkPolicies for the operator, scaler, and interceptor pods
+  enabled: false
+  # -- Egress rules for Kubernetes API server access shared by all components. Defaults to TCP ports 443 and 6443; restrict with `ipBlock` in production if desired.
+  kubeApiServerEgress:
+    - ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 6443
+  operator:
+    # -- Additional ingress rules for the operator NetworkPolicy
+    extraIngressRules: []
+    # -- Additional egress rules for the operator NetworkPolicy
+    extraEgressRules: []
+  scaler:
+    # -- Namespace selector for KEDA operator pods allowed to reach the scaler gRPC port. Empty `{}` matches pods in the release namespace; set `matchLabels` if KEDA runs in another namespace.
+    kedaOperatorNamespaceSelector: {}
+    # -- Pod selector for KEDA operator pods allowed to reach the scaler gRPC port
+    kedaOperatorPodSelector:
+      matchLabels:
+        app: keda-operator
+    # -- Additional ingress rules for the scaler NetworkPolicy
+    extraIngressRules: []
+    # -- Additional egress rules for the scaler NetworkPolicy
+    extraEgressRules: []
+  interceptor:
+    # -- Ingress `from` peers allowed to reach the interceptor proxy (and TLS proxy) ports. Defaults to all namespaces; restrict to your ingress controller or gateway in production.
+    proxyIngressFrom:
+      - namespaceSelector: {}
+    # -- Egress `to` peers for backend workloads proxied by the interceptor. Defaults to all namespaces; restrict to target application namespaces/pods in production.
+    backendEgressTo:
+      - namespaceSelector: {}
+    # -- Additional ingress rules for the interceptor NetworkPolicy
+    extraIngressRules: []
+    # -- Additional egress rules for the interceptor NetworkPolicy
+    extraEgressRules: []
+
+# -- Enable legacy Kubernetes service link environment variables in pods. Disabled by default to avoid environment variable disclosure and collisions.
+enableServiceLinks: false
 
 # -- [Security context] for all containers
 # @default -- [See below](#KEDA-is-secure-by-default)
@@ -305,13 +355,14 @@ securityContext:
     - ALL
   privileged: false
   readOnlyRootFilesystem: true
-  # runAsUser: 1000
-  # runAsGroup: 1000
+  # runAsUser: 65532
+  # runAsGroup: 65532
   # operator:
     # capabilities:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
@@ -320,14 +371,16 @@ securityContext:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
   # interceptor:
     # capabilities:
-    #  drop:
-    #  - ALL
+    #   drop:
+    #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
@@ -335,24 +388,35 @@ securityContext:
 # --  [Pod security context] for all pods
 # @default -- [See below](#KEDA-is-secure-by-default)
 podSecurityContext:
-  fsGroup: 1000
-  supplementalGroups:
-  - 1000
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+  # runAsUser: 65532
+  # runAsGroup: 65532
+  # fsGroup: 65532
+  # supplementalGroups:
+  # - 65532
   # operator:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # scaler:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # interceptor:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
 
 ## This setting lets you enable profiling for all of the components of KEDA http-add-on and on the specific port you choose
 ## This can be useful when trying to investigate errors like memory leaks or CPU bottlenecks

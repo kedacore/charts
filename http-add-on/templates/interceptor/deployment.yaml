@@ -26,9 +26,14 @@ spec:
         {{- end }}
         {{- end }}
     spec:
-      imagePullSecrets: 
+      enableServiceLinks: {{ .Values.enableServiceLinks }}
+      {{- if not (kindIs "invalid" .Values.interceptor.hostUsers) }}
+      hostUsers: {{ .Values.interceptor.hostUsers }}
+      {{- end }}
+      imagePullSecrets:
         {{- toYaml .Values.interceptor.imagePullSecrets | nindent 8 }}
       serviceAccountName: {{ .Chart.Name }}-interceptor
+      automountServiceAccountToken: true
       {{- if .Values.podSecurityContext.interceptor }}
       securityContext:
       {{- toYaml .Values.podSecurityContext.interceptor | nindent 8 }}
@@ -168,6 +173,7 @@ spec:
       {{- if .Values.interceptor.tls.enabled }}
         - name: certs
           secret:
+            defaultMode: 292
             secretName: {{ if hasKey .Values.interceptor.tls "cert_secret" }}{{ .Values.interceptor.tls.cert_secret }}{{ else }}{{ .Values.interceptor.tls.certSecret }}{{ end }}
       {{- end }}
       {{- with .Values.interceptor.extraVolumes }}

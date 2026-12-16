@@ -27,9 +27,14 @@ spec:
         {{- end }}
         {{- end }}
     spec:
-      imagePullSecrets: 
+      enableServiceLinks: {{ .Values.enableServiceLinks }}
+      {{- if not (kindIs "invalid" .Values.scaler.hostUsers) }}
+      hostUsers: {{ .Values.scaler.hostUsers }}
+      {{- end }}
+      imagePullSecrets:
         {{- toYaml .Values.scaler.imagePullSecrets | nindent 8 }}
       serviceAccountName: {{ .Chart.Name }}-external-scaler
+      automountServiceAccountToken: true
       {{- if .Values.podSecurityContext.scaler }}
       securityContext:
       {{- toYaml .Values.podSecurityContext.scaler | nindent 8 }}

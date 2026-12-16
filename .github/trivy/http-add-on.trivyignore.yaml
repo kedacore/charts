@@ -1,0 +1,3 @@
+misconfigurations:
+  - id: KSV-0125
+    statement: "Official KEDA HTTP Add-on container images are published on ghcr.io/kedacore, which is not in Trivy's built-in default registry allowlist."

@@ -1,0 +1,67 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  labels:
+    app.kubernetes.io/component: scaler
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Chart.Name }}-external-scaler
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: scaler
+      app.kubernetes.io/name: http-add-on
+      {{- include "keda-http-add-on.matchLabels" . | indent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # Allow gRPC requests from the KEDA operator
+    - from:
+        - podSelector:
+            {{- toYaml .Values.networkPolicy.scaler.kedaOperatorPodSelector | nindent 12 }}
+          {{- with .Values.networkPolicy.scaler.kedaOperatorNamespaceSelector }}
+          namespaceSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.scaler.grpcPort }}
+    {{- if .Values.scaler.metrics.prometheus.enabled }}
+    # Allow scraping the scaler Prometheus metrics endpoint
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.scaler.metrics.prometheus.port }}
+    {{- end }}
+    {{- with .Values.networkPolicy.scaler.extraIngressRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  egress:
+    # Allow polling the interceptor admin API in the same namespace
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: interceptor
+              app.kubernetes.io/name: http-add-on
+              {{- include "keda-http-add-on.matchLabels" . | indent 14 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.interceptor.admin.port }}
+    # Allow DNS resolution (plain port rule for compatibility with CoreDNS and node-local DNS)
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- with .Values.networkPolicy.kubeApiServerEgress }}
+    # Allow access to the Kubernetes API server
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with .Values.networkPolicy.scaler.extraEgressRules }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
