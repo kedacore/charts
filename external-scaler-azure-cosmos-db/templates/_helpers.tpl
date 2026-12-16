@@ -4,7 +4,7 @@
 Create chart name and version as used by the chart label.
 */}}
 {{- define "external-scaler-azure-cosmos-db.chart" -}}
-{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" -}}
+  {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{/*
@@ -22,7 +22,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ .Chart.Name }}
 app.kubernetes.io/part-of: {{ .Chart.Name }}
 app.kubernetes.io/version: {{ .Values.image.tag | default .Chart.AppVersion }}
-{{- with .Values.additionalLabels }}
+  {{- with .Values.additionalLabels }}
 {{ . | toYaml }}
-{{- end }}
+  {{- end }}
 {{- end }}
