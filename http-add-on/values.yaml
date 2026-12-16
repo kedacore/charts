@@ -52,7 +52,7 @@ operator:
   replicas: 1
   # -- The image pull secrets for the operator component
   imagePullSecrets: []
-  # -- The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces.
+  # -- The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces. When set (and `rbac.create` is `true`), operator RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand).
   watchNamespace: ""
   # -- Priority class name for the operator pods
   priorityClassName: ""
@@ -151,7 +151,7 @@ scaler:
 interceptor:
   # -- Extra environment variables to set (key-value map with "ENV name":"value")
   extraEnvs: {}
-  # -- The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces.
+  # -- The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces. When set (and `rbac.create` is `true`), interceptor RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand).
   watchNamespace: ""
   # -- Priority class name for the interceptor pods
   priorityClassName: ""

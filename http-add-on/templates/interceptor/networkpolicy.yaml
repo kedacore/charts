@@ -1,4 +1,5 @@
-{{- if (.Values.networkPolicy).enabled }}
+{{- $np := include "keda-http-add-on.networkPolicy" . | fromJson -}}
+{{- if $np.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -18,7 +19,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    {{- with .Values.networkPolicy.interceptor.proxyIngressFrom }}
+    {{- with $np.interceptor.proxyIngressFrom }}
     # Allow HTTP/HTTPS proxy traffic from configured ingress peers
     - from:
         {{- toYaml . | nindent 8 }}
@@ -40,11 +41,11 @@ spec:
       ports:
         - protocol: TCP
           port: {{ .Values.interceptor.admin.port }}
-    {{- with .Values.networkPolicy.interceptor.extraIngressRules }}
+    {{- with $np.interceptor.extraIngressRules }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
   egress:
-    {{- with .Values.networkPolicy.interceptor.backendEgressTo }}
+    {{- with $np.interceptor.backendEgressTo }}
     # Allow proxying traffic to target backend workloads
     - to:
         {{- toYaml . | nindent 8 }}
@@ -55,11 +56,11 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    {{- with .Values.networkPolicy.kubeApiServerEgress }}
+    {{- with $np.kubeApiServerEgress }}
     # Allow access to the Kubernetes API server
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- with .Values.networkPolicy.interceptor.extraEgressRules }}
+    {{- with $np.interceptor.extraEgressRules }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
 {{- end }}

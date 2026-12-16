@@ -154,7 +154,7 @@ their default values.
 | `operator.resources.requests` | object | `{"cpu":"250m","memory":"20Mi"}` | The CPU/memory resource request for the operator component |
 | `operator.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `operator.topologySpreadConstraints` | list | `[]` | Topology spread constraints ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)) |
-| `operator.watchNamespace` | string | `""` | The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces. |
+| `operator.watchNamespace` | string | `""` | The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces. When set (and `rbac.create` is `true`), operator RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand). |
 
 ### Scaler
 
@@ -239,7 +239,7 @@ their default values.
 | `interceptor.tls.skipVerify` | bool | `false` | Whether to skip TLS certificate verification for upstream connections. Also accepts the deprecated `skip_verify`. |
 | `interceptor.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `interceptor.topologySpreadConstraints` | list | `[]` | Topology spread constraints ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)) |
-| `interceptor.watchNamespace` | string | `""` | The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces. |
+| `interceptor.watchNamespace` | string | `""` | The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces. When set (and `rbac.create` is `true`), interceptor RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand). |
 
 Specify each parameter using the `--set key=value[,key=value]` argument to
 `helm install`. For example:

@@ -1,4 +1,5 @@
-{{- if (.Values.networkPolicy).enabled }}
+{{- $np := include "keda-http-add-on.networkPolicy" . | fromJson -}}
+{{- if $np.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -21,8 +22,8 @@ spec:
     # Allow gRPC requests from the KEDA operator
     - from:
         - podSelector:
-            {{- toYaml .Values.networkPolicy.scaler.kedaOperatorPodSelector | nindent 12 }}
-          {{- with .Values.networkPolicy.scaler.kedaOperatorNamespaceSelector }}
+            {{- toYaml $np.scaler.kedaOperatorPodSelector | nindent 12 }}
+          {{- with $np.scaler.kedaOperatorNamespaceSelector }}
           namespaceSelector:
             {{- toYaml . | nindent 12 }}
           {{- end }}
@@ -37,7 +38,7 @@ spec:
         - protocol: TCP
           port: {{ .Values.scaler.metrics.prometheus.port }}
     {{- end }}
-    {{- with .Values.networkPolicy.scaler.extraIngressRules }}
+    {{- with $np.scaler.extraIngressRules }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
   egress:
@@ -57,11 +58,11 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    {{- with .Values.networkPolicy.kubeApiServerEgress }}
+    {{- with $np.kubeApiServerEgress }}
     # Allow access to the Kubernetes API server
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- with .Values.networkPolicy.scaler.extraEgressRules }}
+    {{- with $np.scaler.extraEgressRules }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
 {{- end }}
