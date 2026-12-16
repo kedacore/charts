@@ -1,4 +1,4 @@
-{{- if and .Values.rbac.create .Values.rbac.aggregateToDefaultRoles }}
+{{- if and (or (kindIs "invalid" (.Values.rbac).create) (.Values.rbac).create) (.Values.rbac).aggregateToDefaultRoles }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole

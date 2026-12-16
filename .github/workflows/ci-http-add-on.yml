@@ -77,6 +77,19 @@ jobs:
             --set interceptor.hostUsers=false \
             > /tmp/http-add-on-manifests/hardened.yaml
 
+      - name: Verify rendered container image registries
+        run: |
+          IMAGES=$(yq eval-all --no-doc '.. | .image? | select(. != null)' /tmp/http-add-on-manifests/*.yaml | sort -u)
+          if [ -z "$IMAGES" ]; then
+            echo "::error::No container images found in rendered manifests"
+            exit 1
+          fi
+          echo "$IMAGES"
+          if echo "$IMAGES" | grep -qv '^ghcr\.io/kedacore/'; then
+            echo "::error::Rendered manifest contains an image outside ghcr.io/kedacore/"
+            exit 1
+          fi
+
       - name: Scan rendered manifests with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

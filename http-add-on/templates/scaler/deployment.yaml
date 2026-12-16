@@ -27,7 +27,7 @@ spec:
         {{- end }}
         {{- end }}
     spec:
-      enableServiceLinks: {{ .Values.enableServiceLinks }}
+      enableServiceLinks: {{ kindIs "invalid" .Values.enableServiceLinks | ternary false .Values.enableServiceLinks }}
       {{- if not (kindIs "invalid" .Values.scaler.hostUsers) }}
       hostUsers: {{ .Values.scaler.hostUsers }}
       {{- end }}
