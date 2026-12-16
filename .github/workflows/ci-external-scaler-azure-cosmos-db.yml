@@ -26,6 +26,11 @@ jobs:
     - name: Check out code
       uses: actions/checkout@v7.0.1
 
+    - name: Check template formatting
+      uses: ReachR8/chartfmt@c526ab689bc2cad5ec7d1e9b0a71adbc5418c00b # v0.16.4
+      with:
+        path: ./external-scaler-azure-cosmos-db
+
     - name: Helm install
       uses: Azure/setup-helm@v5.1.0
 
