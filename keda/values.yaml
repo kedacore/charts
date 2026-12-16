@@ -187,6 +187,10 @@ operator:
   # -- Additional timeout beyond the ScaledObject or ScaledJob polling interval for Kubernetes API operations in scaling loops. Setting `0s` uses the polling interval as the timeout; the timeout cannot be disabled
   kubernetesApiTimeout: 5s
 
+metricsService:
+  # -- Disable TLS and peer authentication on the internal gRPC connection between the metrics adapter and operator. Enable only when a trusted proxy or mesh secures the connection.
+  insecurePlaintext: false
+
 metricsServer:
   # -- Enable KEDA metrics server.
   enabled: true

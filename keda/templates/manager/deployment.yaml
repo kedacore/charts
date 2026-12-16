@@ -1,3 +1,6 @@
+{{- if or (hasKey (.Values.extraArgs.keda | default dict) "metrics-service-insecure-plaintext") (hasKey (.Values.extraArgs.metricsAdapter | default dict) "metrics-service-insecure-plaintext") -}}
+{{- fail "Set metricsService.insecurePlaintext instead of passing metrics-service-insecure-plaintext through extraArgs." -}}
+{{- end -}}
 {{- include "keda.validateVault" . -}}
 {{- include "keda.validateServiceAccountTokens" . -}}
 {{- $vault := include "keda.vaultAuth" . | fromJson -}}
@@ -106,6 +109,9 @@ spec:
           - "--cert-secret-name={{ .Values.certificates.secretName }}"
           - "--operator-service-name={{ .Values.operator.name }}"
           - "--metrics-service-bind-address=:{{ .Values.operator.metricsServiceTargetPort }}"
+          {{- if (.Values.metricsService | default dict).insecurePlaintext }}
+          - --metrics-service-insecure-plaintext=true
+          {{- end }}
           - "--metrics-server-service-name={{ .Values.operator.name }}-metrics-apiserver"
           - "--webhooks-service-name={{ .Values.webhooks.name }}"
           - "--k8s-cluster-name={{ tpl .Values.clusterName . }}"
