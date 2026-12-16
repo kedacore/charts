@@ -93,6 +93,7 @@ their default values.
 |-----------|------|---------|-------------|
 | `additionalLabels` | object | `{}` | Additional labels to be applied to installed resources. Note that not all resources will receive these labels. |
 | `crds.install` | bool | `true` | Whether to install the `InterceptorRoute` [`CustomResourceDefinitions`](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/) |
+| `enableServiceLinks` | bool | `false` | Enable legacy Kubernetes service link environment variables in pods. Disabled by default to avoid environment variable disclosure and collisions. |
 | `images.interceptor` | string | `"ghcr.io/kedacore/http-add-on-interceptor"` | Image name for the interceptor image component |
 | `images.operator` | string | `"ghcr.io/kedacore/http-add-on-operator"` | Image name for the operator image component |
 | `images.scaler` | string | `"ghcr.io/kedacore/http-add-on-scaler"` | Image name for the scaler image component |
@@ -109,6 +110,18 @@ their default values.
 | `logging.scaler.level` | string | `"info"` | Logging level for KEDA http-add-on Scaler. allowed values: `debug`, `info`, `error`, or an integer value greater than 0, specified as string |
 | `logging.scaler.stackTracesEnabled` | bool | `false` | Display stack traces in the logs |
 | `logging.scaler.timeEncoding` | string | `"rfc3339"` | Logging time encoding for KEDA http-add-on Scaler. allowed values are `epoch`, `millis`, `nanos`, `iso8601`, `rfc3339` or `rfc3339nano` |
+| `networkPolicy.enabled` | bool | `false` | Enable Kubernetes NetworkPolicies for the operator, scaler, and interceptor pods |
+| `networkPolicy.interceptor.backendEgressTo` | list | `[{"namespaceSelector":{}}]` | Egress `to` peers for backend workloads proxied by the interceptor. Defaults to all namespaces; restrict to target application namespaces/pods in production. |
+| `networkPolicy.interceptor.extraEgressRules` | list | `[]` | Additional egress rules for the interceptor NetworkPolicy |
+| `networkPolicy.interceptor.extraIngressRules` | list | `[]` | Additional ingress rules for the interceptor NetworkPolicy |
+| `networkPolicy.interceptor.proxyIngressFrom` | list | `[{"namespaceSelector":{}}]` | Ingress `from` peers allowed to reach the interceptor proxy (and TLS proxy) ports. Defaults to all namespaces; restrict to your ingress controller or gateway in production. |
+| `networkPolicy.kubeApiServerEgress` | list | `[{"ports":[{"port":443,"protocol":"TCP"},{"port":6443,"protocol":"TCP"}]}]` | Egress rules for Kubernetes API server access shared by all components. Defaults to TCP ports 443 and 6443; restrict with `ipBlock` in production if desired. |
+| `networkPolicy.operator.extraEgressRules` | list | `[]` | Additional egress rules for the operator NetworkPolicy |
+| `networkPolicy.operator.extraIngressRules` | list | `[]` | Additional ingress rules for the operator NetworkPolicy |
+| `networkPolicy.scaler.extraEgressRules` | list | `[]` | Additional egress rules for the scaler NetworkPolicy |
+| `networkPolicy.scaler.extraIngressRules` | list | `[]` | Additional ingress rules for the scaler NetworkPolicy |
+| `networkPolicy.scaler.kedaOperatorNamespaceSelector` | object | `{}` | Namespace selector for KEDA operator pods allowed to reach the scaler gRPC port. Empty `{}` matches pods in the release namespace; set `matchLabels` if KEDA runs in another namespace. |
+| `networkPolicy.scaler.kedaOperatorPodSelector` | object | `{"matchLabels":{"app":"keda-operator"}}` | Pod selector for KEDA operator pods allowed to reach the scaler gRPC port |
 | `podSecurityContext` | object | [See below](#KEDA-is-secure-by-default) | [Pod security context] for all pods |
 | `profiling.interceptor.enabled` | bool | `false` | Enable profiling for KEDA http-add-on Interceptor |
 | `profiling.interceptor.port` | int | `8086` | Expose profiling on a specific port |
@@ -117,6 +130,7 @@ their default values.
 | `profiling.scaler.enabled` | bool | `false` | Enable profiling for KEDA http-add-on Scaler |
 | `profiling.scaler.port` | int | `8087` | Expose profiling on a specific port |
 | `rbac.aggregateToDefaultRoles` | bool | `false` | Install aggregate roles for edit and view |
+| `rbac.create` | bool | `true` | Specifies whether RBAC resources should be created |
 | `securityContext` | object | [See below](#KEDA-is-secure-by-default) | [Security context] for all containers |
 
 ### Operator
@@ -125,6 +139,7 @@ their default values.
 |-----------|------|---------|-------------|
 | `operator.affinity` | object | `{}` | Affinity for pod scheduling ([docs](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/)) |
 | `operator.extraEnvs` | object | `{}` | Extra environment variables to set (key-value map with "ENV name":"value") |
+| `operator.hostUsers` | bool | `nil` | Sets `hostUsers` on the operator pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace. |
 | `operator.imagePullSecrets` | list | `[]` | The image pull secrets for the operator component |
 | `operator.metrics.auth` | bool | `true` | Enable authentication and authorization for the metrics endpoint |
 | `operator.metrics.certDir` | string | `""` | Directory containing TLS certificates (tls.crt/tls.key). If empty, self-signed certs are generated. |
@@ -139,7 +154,7 @@ their default values.
 | `operator.resources.requests` | object | `{"cpu":"250m","memory":"20Mi"}` | The CPU/memory resource request for the operator component |
 | `operator.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `operator.topologySpreadConstraints` | list | `[]` | Topology spread constraints ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)) |
-| `operator.watchNamespace` | string | `""` | The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces. |
+| `operator.watchNamespace` | string | `""` | The namespace to watch for new `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the operator to watch all namespaces. When set (and `rbac.create` is `true`), operator RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand). |
 
 ### Scaler
 
@@ -148,6 +163,7 @@ their default values.
 | `scaler.affinity` | object | `{}` | Affinity for pod scheduling ([docs](https://kubernetes.io/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity/)) |
 | `scaler.extraEnvs` | object | `{}` | Extra environment variables to set (key-value map with "ENV name":"value") |
 | `scaler.grpcPort` | int | `9090` | The port for the scaler's gRPC server. This is the server that KEDA will send scaling requests to. |
+| `scaler.hostUsers` | bool | `nil` | Sets `hostUsers` on the scaler pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace. |
 | `scaler.imagePullSecrets` | list | `[]` | The image pull secrets for the scaler component |
 | `scaler.metrics.otlp.enabled` | bool | `false` | Enable the OTLP HTTP metrics exporter for the scaler |
 | `scaler.metrics.prometheus.enabled` | bool | `true` | Enable the Prometheus metrics exporter for the scaler |
@@ -183,6 +199,7 @@ their default values.
 | `interceptor.extraEnvs` | object | `{}` | Extra environment variables to set (key-value map with "ENV name":"value") |
 | `interceptor.extraVolumeMounts` | list | `[]` | Extra volume mounts for the interceptor container |
 | `interceptor.extraVolumes` | list | `[]` | Extra volumes for the interceptor pod |
+| `interceptor.hostUsers` | bool | `nil` | Sets `hostUsers` on the interceptor pod. Leave unset to preserve the cluster default, `false` to run the pod in its own [user namespace](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/), or `true` to explicitly use the host user namespace. |
 | `interceptor.imagePullSecrets` | list | `[]` | The image pull secrets for the interceptor component |
 | `interceptor.maxIdleConns` | int | `1000` | The maximum number of idle connections allowed in the interceptor's in-memory connection pool. Set to 0 to indicate no limit |
 | `interceptor.maxIdleConnsPerHost` | int | `200` | The maximum number of idle connections allowed per host in the interceptor's in-memory connection pool |
@@ -222,7 +239,7 @@ their default values.
 | `interceptor.tls.skipVerify` | bool | `false` | Whether to skip TLS certificate verification for upstream connections. Also accepts the deprecated `skip_verify`. |
 | `interceptor.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `interceptor.topologySpreadConstraints` | list | `[]` | Topology spread constraints ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)) |
-| `interceptor.watchNamespace` | string | `""` | The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces. |
+| `interceptor.watchNamespace` | string | `""` | The namespace to watch for `InterceptorRoute`s. Leave this blank (i.e. `""`) to tell the interceptor to watch all namespaces. When set (and `rbac.create` is `true`), interceptor RBAC is scoped to a namespaced `Role`/`RoleBinding` in this namespace instead of a `ClusterRole`/`ClusterRoleBinding` (the namespace must exist beforehand). |
 
 Specify each parameter using the `--set key=value[,key=value]` argument to
 `helm install`. For example:
@@ -241,7 +258,7 @@ helm install http-add-on kedacore/keda-add-ons-http --namespace keda -f values.y
 
 ## KEDA is secure by default
 
-Our default configuration strives to be as secure as possible. Because of that, KEDA will run as non-root and be secure-by-default. You can define global securityContext for all components or switch to granular mode and define securityContext for operator, scaler, and interceptor:
+Our default configuration strives to be as secure as possible and complies with the Kubernetes [`restricted` Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/). Because of that, KEDA HTTP Add-on pods run as non-root with `seccompProfile: RuntimeDefault`, a read-only root filesystem, no privilege escalation, and all Linux capabilities dropped. You can define global `securityContext`/`podSecurityContext` for all components or switch to granular mode and define them separately for `operator`, `scaler`, and `interceptor`:
 ```yaml
 securityContext:
   allowPrivilegeEscalation: false
@@ -250,13 +267,14 @@ securityContext:
     - ALL
   privileged: false
   readOnlyRootFilesystem: true
-  # runAsUser: 1000
-  # runAsGroup: 1000
+  # runAsUser: 65532
+  # runAsGroup: 65532
   # operator:
     # capabilities:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
@@ -265,36 +283,49 @@ securityContext:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
   # interceptor:
     # capabilities:
-    #  drop:
-    #  - ALL
+    #   drop:
+    #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
 podSecurityContext:
-  fsGroup: 1000
-  supplementalGroups:
-  - 1000
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+  # runAsUser: 65532
+  # runAsGroup: 65532
+  # fsGroup: 65532
+  # supplementalGroups:
+  # - 65532
   # operator:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # scaler:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # interceptor:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
 ```
 
 ----------------------------------------------
