@@ -1,0 +1,9 @@
+apiVersion: v2
+name: keda-gcp-infra
+description: Config Connector IAM resources for KEDA on GKE
+type: application
+version: 0.1.0
+home: https://github.com/kedacore/charts
+icon: https://raw.githubusercontent.com/kedacore/keda/main/images/keda-logo-500x500-white.png
+sources:
+  - https://github.com/kedacore/keda

@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: {{ .Release.Name }}-time-series
+  labels: {{- include "keda-gcp-infra.labels" . | nindent 4 }}
+spec:
+  memberFrom:
+    serviceAccountRef:
+      name: {{ include "keda-gcp-infra.accountName" . }}
+  role: {{ printf "projects/%s/roles/%s_time_series" .Values.projectId (include "keda-gcp-infra.roleId" .) | quote }}
+  resourceRef:
+    kind: Project
+    external: {{ printf "projects/%s" .Values.projectId | quote }}
