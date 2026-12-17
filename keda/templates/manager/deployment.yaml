@@ -9,9 +9,9 @@ kind: Deployment
 metadata:
   name: {{ .Values.operator.name }}
   namespace: {{ .Release.Namespace }}
-  {{- with .Values.additionalAnnotations }}
+  {{- with include "keda.deploymentAnnotations" (list . "keda") }}
   annotations:
-    {{- toYaml . | nindent 4 }}
+    {{- . | nindent 4 }}
   {{- end }}
   labels:
     app: {{ .Values.operator.name }}
