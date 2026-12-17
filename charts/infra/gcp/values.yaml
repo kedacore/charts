@@ -1,0 +1,14 @@
+# -- Google Cloud project ID that owns the Google service account, the custom roles, and the Monitoring metrics scope.
+projectId: ""
+googleServiceAccount:
+  # -- Unused Google service account ID to create in projectId.
+  id: ""
+workloadIdentity:
+  # -- Google Cloud project ID of the GKE cluster's Workload Identity pool.
+  projectId: ""
+  # -- Namespace where the main KEDA chart runs its operator.
+  namespace: keda
+  # -- Kubernetes service account name used by the KEDA operator.
+  serviceAccountName: keda-operator
+# -- Existing subscription names in projectId to grant optional Pub/Sub metadata reads.
+subscriptions: []

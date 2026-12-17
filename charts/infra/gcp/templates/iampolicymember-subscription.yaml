@@ -1,0 +1,17 @@
+{{- range .Values.subscriptions }}
+{{- $subscription := printf "projects/%s/subscriptions/%s" $.Values.projectId . }}
+---
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: {{ $.Release.Name }}-subscription-{{ $subscription | sha256sum | trunc 16 }}
+  labels: {{- include "keda-gcp-infra.labels" $ | nindent 4 }}
+spec:
+  memberFrom:
+    serviceAccountRef:
+      name: {{ include "keda-gcp-infra.accountName" $ }}
+  role: {{ printf "projects/%s/roles/%s_subscription_get" $.Values.projectId (include "keda-gcp-infra.roleId" $) | quote }}
+  resourceRef:
+    kind: PubSubSubscription
+    external: {{ $subscription | quote }}
+{{- end }}
