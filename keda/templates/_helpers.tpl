@@ -30,3 +30,19 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{ toYaml .Values.additionalLabels }}
 {{- end }}
 {{- end }}
+
+{{/*
+Arguments that restrict which scaler trigger types can be used.
+Rendered on both the operator and the admission webhooks so that they enforce the same list.
+*/}}
+{{- define "keda.scalerFilterArgs" -}}
+{{- if and .Values.enabledScalers .Values.disabledScalers -}}
+{{- fail "enabledScalers and disabledScalers are mutually exclusive, set only one of them" -}}
+{{- end -}}
+{{- with .Values.enabledScalers -}}
+- "--enabled-scalers={{ join "," . }}"
+{{- end -}}
+{{- with .Values.disabledScalers -}}
+- "--disabled-scalers={{ join "," . }}"
+{{- end -}}
+{{- end }}

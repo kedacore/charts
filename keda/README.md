@@ -82,7 +82,9 @@ their default values.
 | `crds.additionalAnnotations` | object | `{}` | Custom annotations specifically for CRDs |
 | `crds.install` | bool | `true` | Defines whether the KEDA CRDs have to be installed or not. |
 | `customManagedBy` | string | `""` | When specified, each rendered resource will have `app.kubernetes.io/managed-by: ${this}` label on it. Useful, when using only helm template with some other solution. |
+| `disabledScalers` | list | `[]` | Deny-list of scaler trigger types, passed as `--disabled-scalers` to the operator and the admission webhooks. ScaledObjects and ScaledJobs that reference one of these types are rejected at admission time and are not scaled by the operator. Default (empty) enables every scaler. Mutually exclusive with `enabledScalers`. Requires KEDA v2.22 or later. Example: ["external", "external-push"] |
 | `enableServiceLinks` | bool | `true` | Enable service links in pods. Although enabled, mirroring k8s default, it is highly recommended to disable, due to its legacy status [Legacy container links](https://docs.docker.com/engine/network/links/) |
+| `enabledScalers` | list | `[]` | Allow-list of scaler trigger types, passed as `--enabled-scalers` to the operator and the admission webhooks. When set, only these scaler types can be used: ScaledObjects and ScaledJobs that reference another type are rejected at admission time and are not scaled by the operator. Default (empty) enables every scaler. Mutually exclusive with `disabledScalers`. Requires KEDA v2.22 or later. Example: ["cpu", "memory", "prometheus"] |
 | `env` | list | `[]` | Additional environment variables that will be passed onto all KEDA components |
 | `extraObjects` | list | `[]` | Array of extra K8s manifests to deploy |
 | `global.dnsConfig` | object | `{}` | DNS config for KEDA components |

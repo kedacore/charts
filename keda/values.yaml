@@ -74,6 +74,20 @@ watchLabelSelector: ""
 # shared across operators scoped to different label selectors.
 watchLabelSelectorForTriggerauth: ""
 
+# -- Allow-list of scaler trigger types, passed as `--enabled-scalers` to the operator and the admission webhooks.
+# When set, only these scaler types can be used: ScaledObjects and ScaledJobs that reference another type are
+# rejected at admission time and are not scaled by the operator. Default (empty) enables every scaler.
+# Mutually exclusive with `disabledScalers`. Requires KEDA v2.22 or later.
+# Example: ["cpu", "memory", "prometheus"]
+enabledScalers: []
+
+# -- Deny-list of scaler trigger types, passed as `--disabled-scalers` to the operator and the admission webhooks.
+# ScaledObjects and ScaledJobs that reference one of these types are rejected at admission time and are not
+# scaled by the operator. Default (empty) enables every scaler.
+# Mutually exclusive with `enabledScalers`. Requires KEDA v2.22 or later.
+# Example: ["external", "external-push"]
+disabledScalers: []
+
 # -- Name of secret to use to pull images to use to pull Docker images
 imagePullSecrets: []
 
