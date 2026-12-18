@@ -85,6 +85,9 @@ spec:
           - "--port={{ .Values.webhooks.port }}"
           {{- end }}
           - --metrics-bind-address=:{{ .Values.prometheus.webhooks.port }}
+          {{- with include "keda.scalerFilterArgs" . }}
+          {{- . | nindent 10 }}
+          {{- end }}
           {{- if .Values.profiling.webhooks.enabled }}
           - "--profiling-bind-address=:{{ .Values.profiling.webhooks.port }}"
           {{- end }}
