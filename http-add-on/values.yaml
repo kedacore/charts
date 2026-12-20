@@ -110,6 +110,10 @@ scaler:
   pendingRequestsInterceptor: 200
   # -- Interval in ms for communicating IsActive to KEDA
   streamInterval: 200
+  # -- Time the scaler keeps serving after receiving SIGTERM, giving Kubernetes time to propagate endpoint removal.
+  shutdownDelay: 5s
+  # -- Time Kubernetes waits before sending SIGKILL after SIGTERM. Must be greater than shutdownDelay.
+  terminationGracePeriodSeconds: 10
   # -- Node selector for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/))
   nodeSelector: {}
   # -- Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/))

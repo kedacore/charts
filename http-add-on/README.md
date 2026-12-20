@@ -163,7 +163,9 @@ their default values.
 | `scaler.resources.requests.cpu` | string | `"250m"` |  |
 | `scaler.resources.requests.memory` | string | `"20Mi"` |  |
 | `scaler.service` | string | `"external-scaler"` | The name of the Kubernetes `Service` for the scaler component |
+| `scaler.shutdownDelay` | string | `"5s"` | Time the scaler keeps serving after receiving SIGTERM, giving Kubernetes time to propagate endpoint removal. |
 | `scaler.streamInterval` | int | `200` | Interval in ms for communicating IsActive to KEDA |
+| `scaler.terminationGracePeriodSeconds` | int | `10` | Time Kubernetes waits before sending SIGKILL after SIGTERM. Must be greater than shutdownDelay. |
 | `scaler.tolerations` | list | `[]` | Tolerations for pod scheduling ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/)) |
 | `scaler.topologySpreadConstraints` | list | `[]` | Topology spread constraints ([docs](https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/)) |
 | `scaler.tracing.enabled` | bool | `false` | Enable OTLP tracing for the scaler |
