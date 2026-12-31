@@ -1,0 +1,7 @@
+projectId: sample-metrics-project
+googleServiceAccount:
+  id: keda-metrics-reader
+workloadIdentity:
+  projectId: sample-cluster-project
+  namespace: autoscaling
+  serviceAccountName: scaler-operator

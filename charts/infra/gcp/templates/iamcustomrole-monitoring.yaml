@@ -1,0 +1,13 @@
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMCustomRole
+metadata:
+  name: {{ .Release.Name }}-time-series
+  annotations:
+    cnrm.cloud.google.com/project-id: {{ .Values.projectId | quote }}
+  labels: {{- include "keda-gcp-infra.labels" . | nindent 4 }}
+spec:
+  resourceID: {{ include "keda-gcp-infra.roleId" . }}_time_series
+  title: KEDA time series reader
+  permissions:
+    - monitoring.timeSeries.list
+  stage: GA

@@ -1,0 +1,28 @@
+Config Connector must be running before installing this chart. Wait for all IAM
+resources for release {{ .Release.Name }} to report Ready before using them.
+
+On GKE Standard, install the main KEDA chart in namespace
+{{ .Values.workloadIdentity.namespace }} with these values:
+
+serviceAccount:
+  operator:
+    name: {{ .Values.workloadIdentity.serviceAccountName }}
+podIdentity:
+  gcp:
+    enabled: true
+    gcpIAMServiceAccount: {{ include "keda-gcp-infra.accountEmail" . }}
+
+The main chart adds the iam.gke.io/gcp-service-account annotation to the operator
+service account. On Autopilot, leave podIdentity.gcp.enabled false and put that
+annotation and email under serviceAccount.operator.annotations. If you manage
+the operator service account yourself, add the annotation to it directly.
+
+Set spec.podIdentity.provider to gcp in your scaler's TriggerAuthentication
+and reference it from the trigger.
+
+Use Monitoring project {{ .Values.projectId }} in the scaler. A Pub/Sub trigger
+can use projects/{{ .Values.projectId }}/subscriptions/SUBSCRIPTION_NAME.
+Monitoring reads cover that project's metrics scope. The optional subscription
+grants cover Pub/Sub metadata only.
+
+See the chart README for ordered uninstall.
