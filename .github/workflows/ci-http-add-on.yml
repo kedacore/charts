@@ -7,13 +7,18 @@ on:
       - main
     paths:
       - ".github/workflows/ci-http-add-on.yml"
+      - ".github/trivy/http-add-on.trivyignore.yaml"
       - "http-add-on/**"
   pull_request:
     branches:
       - main
     paths:
       - ".github/workflows/ci-http-add-on.yml"
+      - ".github/trivy/http-add-on.trivyignore.yaml"
       - "http-add-on/**"
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -56,7 +61,43 @@ jobs:
         uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
 
       - name: Lint 'http-add-on' Helm chart
-        run: helm lint http-add-on
+        run: helm lint http-add-on --strict
+
+      - name: Render Helm chart manifests for security scan
+        run: |
+          mkdir -p /tmp/http-add-on-manifests
+          helm template http-add-on ./http-add-on --namespace keda > /tmp/http-add-on-manifests/default.yaml
+          helm template http-add-on ./http-add-on --namespace keda \
+            --set networkPolicy.enabled=true \
+            --set interceptor.tls.enabled=true \
+            --set operator.watchNamespace=apps \
+            --set interceptor.watchNamespace=apps \
+            --set operator.hostUsers=false \
+            --set scaler.hostUsers=false \
+            --set interceptor.hostUsers=false \
+            > /tmp/http-add-on-manifests/hardened.yaml
+
+      - name: Verify rendered container image registries
+        run: |
+          IMAGES=$(yq eval-all --no-doc '.. | .image? | select(. != null)' /tmp/http-add-on-manifests/*.yaml | sort -u)
+          if [ -z "$IMAGES" ]; then
+            echo "::error::No container images found in rendered manifests"
+            exit 1
+          fi
+          echo "$IMAGES"
+          if echo "$IMAGES" | grep -qv '^ghcr\.io/kedacore/'; then
+            echo "::error::Rendered manifest contains an image outside ghcr.io/kedacore/"
+            exit 1
+          fi
+
+      - name: Scan rendered manifests with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: 'config'
+          scan-ref: '/tmp/http-add-on-manifests'
+          severity: 'MEDIUM,HIGH,CRITICAL'
+          exit-code: '1'
+          trivyignores: '.github/trivy/http-add-on.trivyignore.yaml'
 
   deploy-helm-3-x:
     name: Deploy to Kubernetes ${{ matrix.kubernetesVersion }}
@@ -103,8 +144,13 @@ jobs:
         run: |
           helm version
 
-      - name: Create KEDA namespace
-        run: kubectl create ns keda
+      - name: Create KEDA namespace with restricted Pod Security Standard
+        run: |
+          kubectl create ns keda
+          kubectl label ns keda \
+            pod-security.kubernetes.io/enforce=restricted \
+            pod-security.kubernetes.io/audit=restricted \
+            pod-security.kubernetes.io/warn=restricted
 
       - name: Generate values
         run: |
@@ -129,6 +175,8 @@ jobs:
             tag: canary
           rbac:
             aggregateToDefaultRoles: true
+          networkPolicy:
+            enabled: true
           operator:
             topologySpreadConstraints:
               - maxSkew: 1

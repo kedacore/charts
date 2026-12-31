@@ -1,4 +1,4 @@
-{{- if gt (int .Values.operator.replicas) 0 }}
+{{- if and (or (kindIs "invalid" (.Values.rbac).create) .Values.rbac.create) (gt (int .Values.operator.replicas) 0) }}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -30,6 +30,18 @@ rules:
   - watch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+{{- if .Values.operator.watchNamespace }}
+kind: Role
+metadata:
+  labels:
+    keda.sh/addon: {{ .Chart.Name }}
+    name: {{ .Release.Name }}-operator
+    app.kubernetes.io/component: operator
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Release.Name }}-operator
+  namespace: {{ .Values.operator.watchNamespace }}
+{{- else }}
 kind: ClusterRole
 metadata:
   labels:
@@ -39,6 +51,7 @@ metadata:
     app.kubernetes.io/name: http-add-on
     {{- include "keda-http-add-on.labels" . | indent 4 }}
   name: {{ .Release.Name }}-role
+{{- end }}
 rules:
 - apiGroups:
   - http.keda.sh
@@ -66,6 +79,7 @@ rules:
   - get
   - patch
   - update
+{{- if .Values.operator.metrics.auth }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -82,6 +96,7 @@ rules:
   - /metrics
   verbs:
   - get
+{{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
@@ -104,6 +119,22 @@ subjects:
   namespace: {{ .Release.Namespace }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
+{{- if .Values.operator.watchNamespace }}
+kind: RoleBinding
+metadata:
+  labels:
+    keda.sh/addon: {{ .Chart.Name }}
+    name: {{ .Release.Name }}-operator
+    app.kubernetes.io/component: operator
+    app.kubernetes.io/name: http-add-on
+    {{- include "keda-http-add-on.labels" . | indent 4 }}
+  name: {{ .Release.Name }}-operator
+  namespace: {{ .Values.operator.watchNamespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ .Release.Name }}-operator
+{{- else }}
 kind: ClusterRoleBinding
 metadata:
   labels:
@@ -117,6 +148,7 @@ roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: ClusterRole
   name: {{ .Release.Name }}-role
+{{- end }}
 subjects:
 - kind: ServiceAccount
   name: {{ .Chart.Name }}

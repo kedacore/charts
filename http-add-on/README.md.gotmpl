@@ -144,7 +144,7 @@ helm install http-add-on kedacore/keda-add-ons-http --namespace keda -f values.y
 
 ## KEDA is secure by default
 
-Our default configuration strives to be as secure as possible. Because of that, KEDA will run as non-root and be secure-by-default. You can define global securityContext for all components or switch to granular mode and define securityContext for operator, scaler, and interceptor:
+Our default configuration strives to be as secure as possible and complies with the Kubernetes [`restricted` Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/). Because of that, KEDA HTTP Add-on pods run as non-root with `seccompProfile: RuntimeDefault`, a read-only root filesystem, no privilege escalation, and all Linux capabilities dropped. You can define global `securityContext`/`podSecurityContext` for all components or switch to granular mode and define them separately for `operator`, `scaler`, and `interceptor`:
 ```yaml
 securityContext:
   allowPrivilegeEscalation: false
@@ -153,13 +153,14 @@ securityContext:
     - ALL
   privileged: false
   readOnlyRootFilesystem: true
-  # runAsUser: 1000
-  # runAsGroup: 1000
+  # runAsUser: 65532
+  # runAsGroup: 65532
   # operator:
     # capabilities:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
@@ -168,36 +169,49 @@ securityContext:
     #   drop:
     #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
   # interceptor:
     # capabilities:
-    #  drop:
-    #  - ALL
+    #   drop:
+    #   - ALL
     # allowPrivilegeEscalation: false
+    # privileged: false
     # readOnlyRootFilesystem: true
     # seccompProfile:
     #   type: RuntimeDefault
 podSecurityContext:
-  fsGroup: 1000
-  supplementalGroups:
-  - 1000
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+  # runAsUser: 65532
+  # runAsGroup: 65532
+  # fsGroup: 65532
+  # supplementalGroups:
+  # - 65532
   # operator:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # scaler:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
   # interceptor:
     # runAsNonRoot: true
-    # runAsUser: 1000
-    # runAsGroup: 1000
-    # fsGroup: 1000
+    # seccompProfile:
+    #   type: RuntimeDefault
+    # runAsUser: 65532
+    # runAsGroup: 65532
+    # fsGroup: 65532
 ```
 
 ----------------------------------------------
