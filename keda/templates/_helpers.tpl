@@ -30,3 +30,21 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{ toYaml .Values.additionalLabels }}
 {{- end }}
 {{- end }}
+
+{{/*
+Annotations of a component's Deployment: additionalAnnotations, overridden key by
+key by deploymentAnnotations.<component>. Keeps empty values. Arguments: (list $ "<component>")
+*/}}
+{{- define "keda.deploymentAnnotations" -}}
+{{- $root := index . 0 }}
+{{- $annotations := dict }}
+{{- range $key, $value := $root.Values.additionalAnnotations }}
+{{- $_ := set $annotations $key $value }}
+{{- end }}
+{{- range $key, $value := index ($root.Values.deploymentAnnotations | default dict) (index . 1) }}
+{{- $_ := set $annotations $key $value }}
+{{- end }}
+{{- with $annotations }}
+{{- toYaml . }}
+{{- end }}
+{{- end }}
